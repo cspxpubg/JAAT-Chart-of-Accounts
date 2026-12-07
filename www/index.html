@@ -240,6 +240,11 @@ header .pill{background:#16a4b8!important;color:#fff!important;border-radius:8px
   #cash .cash-layout input,#cash .cash-layout select{min-height:48px;font-size:14px;padding:9px}
   #cash .cash-layout .panel h2{font-size:17px}
 }
+
+/* JAAT Voice Assistant */
+#jaatVoiceFab{position:fixed;right:16px;bottom:18px;z-index:1000;border:0;border-radius:50px;padding:14px 18px;background:#08665b;color:#fff;font-weight:800;box-shadow:0 6px 22px #0003;display:flex;align-items:center;gap:9px}
+#jaatVoicePanel{position:fixed;right:12px;bottom:82px;z-index:1001;width:min(360px,calc(100vw - 24px));background:#fff;border:1px solid #dce5df;border-radius:18px;box-shadow:0 14px 40px #0003;padding:15px;display:none;color:#26332b}
+#jaatVoicePanel.open{display:block}#jaatVoicePanel h3{margin:0;font-size:17px;color:#08665b}#jaatVoicePanel button{border:0;border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer}#jaatVoiceStart{background:#08665b;color:white;flex:1}#jaatVoiceClose{background:#eef1ef;color:#33423a}#jaatVoiceLang{width:100%;padding:10px;border:1px solid #d2d4d2;border-radius:9px;margin:8px 0}#jaatVoiceStatus{font-size:13px;color:#637168;margin:8px 0}#jaatVoiceTranscript{min-height:42px;padding:10px;background:#f3f7f4;border-radius:10px;font-size:13px;overflow-wrap:anywhere}#jaatVoiceHelp{font-size:12px;color:#68756d;line-height:1.5;margin-top:10px}
 </style>
 </head>
 <body>
@@ -351,6 +356,17 @@ header .pill{background:#16a4b8!important;color:#fff!important;border-radius:8px
 <div class="panel"><h2>Daily task history</h2><p class="muted">Select another date above to view that day's saved tasks. Tasks do not automatically move to the next day.</p></div>
 </section>
 </main>
+
+<div id="jaatVoicePanel" role="dialog" aria-label="JAAT Voice Assistant">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3>JAAT Voice Assistant</h3><button id="jaatVoiceClose" type="button">Close</button></div>
+ <label for="jaatVoiceLang" style="margin-top:8px">Voice language</label>
+ <select id="jaatVoiceLang"><option value="ur-PK">Urdu</option><option value="hi-IN" selected>Hindi</option><option value="en-US">English</option></select>
+ <div style="display:flex;gap:8px"><button id="jaatVoiceStart" type="button">🎙 Speak</button></div>
+ <div id="jaatVoiceStatus" aria-live="polite">Tap Speak, allow microphone permission, then give a command.</div>
+ <div id="jaatVoiceTranscript">Your spoken command will appear here.</div>
+ <div id="jaatVoiceHelp">Examples: “Aaj kitne tasks pending hain?” · “Naya task add karo: supplier ko call” · “Company cash income 500 sales” · “Ali ki attendance present” · “Ali ki salary baqi kitni hai?”</div>
+</div>
+<button id="jaatVoiceFab" type="button" aria-expanded="false">🎙 Voice</button>
 <footer>JAAT · Offline standalone app · Data stays on this device</footer>
 </div>
 <script src="biometric.bundle.js"></script>
@@ -557,6 +573,35 @@ $('completeDate').addEventListener('change',completed);
 const now=new Date(),month=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;['attDate','taskDate','completeDate'].forEach(id=>$(id).value=today());$('payMonth').value=month;$('paymentDate').value=localDateTime();$('cashDate').value=localDateTime();if($('cashLedgerDate'))$('cashLedgerDate').value=today();if($('realCashDate'))$('realCashDate').value=localDateTime();
 ['attDate','taskDate','payMonth','completeDate'].forEach(id=>$(id).addEventListener('change',render));
 render();if(db.openingBalancesSet||(db.cashTransactions||[]).length>0||Number(db.companyBalance)!==0||Number(db.personalBalance)!==0){$('openingCashStatus').textContent='Opening balances are already established; existing cash history is protected.';$('saveOpeningCash').disabled=true;}renderPendingSalary();renderEmployeePendingSummary();
+
+// JAAT Voice Assistant: native Android speech recognition + spoken replies.
+const voicePanel=$('jaatVoicePanel'),voiceFab=$('jaatVoiceFab'),voiceStatus=$('jaatVoiceStatus'),voiceTranscript=$('jaatVoiceTranscript'),voiceLang=$('jaatVoiceLang');
+const voiceSay=(message)=>{voiceStatus.textContent=message;try{if('speechSynthesis' in window){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang=voiceLang.value;u.rate=0.94;window.speechSynthesis.speak(u);}}catch(e){console.warn('Voice reply unavailable',e)}};
+voiceFab.onclick=()=>{voicePanel.classList.toggle('open');voiceFab.setAttribute('aria-expanded',voicePanel.classList.contains('open')?'true':'false')};
+$('jaatVoiceClose').onclick=()=>{voicePanel.classList.remove('open');voiceFab.setAttribute('aria-expanded','false')};
+const voiceNorm=t=>String(t||'').toLowerCase().replace(/[،,.!?؟:؛]/g,' ').replace(/\s+/g,' ').trim();
+const voiceToday=()=>today();
+function voiceHandleCommand(raw){
+ const t=voiceNorm(raw),date=voiceToday(),tasksToday=db.tasks[date]||[];
+ if(!t)return voiceSay('I could not hear the command. Please try again.');
+ const taskAsk=/(task|tasks|کام|काम|टास्क)/i.test(t)&&/(kitne|कितने|کتنے|how many|pending|باقی|بچے|باقی|complete|مکمل|done|count|total)/i.test(t);
+ if(taskAsk){const done=tasksToday.filter(x=>x.done).length,left=tasksToday.length-done;return voiceSay('Aaj total '+tasksToday.length+' tasks hain. '+done+' complete ho gaye hain aur '+left+' pending hain.');}
+ if(/(employee|employees|ملازم|ملازمین|कर्मचारी)/i.test(t)&&/(kitne|कितने|how many|total|count)/i.test(t))return voiceSay('Total '+db.employees.filter(e=>!e.end||e.end>=date).length+' active employees hain.');
+ if(/(cash|balance|رصید|بیلنس|बैलेंस|पैसे)/i.test(t)&&/(kitna|کتنا|कितना|how much|balance|total|cash)/i.test(t)&&!/(income|expense|آمدن|خرچ|खर्च|आमदनी)/i.test(t))return voiceSay('Company cash '+money(db.companyBalance)+' AED. Personal cash '+money(db.personalBalance)+' AED.');
+ if(/(income|آمدن|आमदनी|expense|خرچ|खर्च)/i.test(t)&&/(today|aaj|آج|आज|income|expense|آمدن|خرچ|खर्च)/i.test(t)){const rows=(db.cashTransactions||[]).filter(x=>String(x.date||'').slice(0,10)===date),inc=rows.filter(x=>x.kind==='income').reduce((n,x)=>n+Number(x.amount||0),0),out=rows.filter(x=>x.kind==='expense').reduce((n,x)=>n+Number(x.amount||0),0);return voiceSay('Aaj ki total income '+money(inc)+' AED aur expenses '+money(out)+' AED hain.');}
+ if(/(salary|تنخواہ|تنخوا|वेतन)/i.test(t)){const e=db.employees.find(x=>t.includes(voiceNorm(x.name)));if(e)return voiceSay(e.name+' ki baqi salary '+money(outstanding(e))+' AED hai.');return voiceSay('Salary check karne ke liye employee ka naam bhi boliye.');}
+ const taskAddMatch=t.match(/(?:add task|new task|naya task|نیا ٹاسک|نیا کام|کام لکھو|ٹاسک شامل کرو)\s*[:：-]?\s*(.+)$/i);
+ if(taskAddMatch){const name=taskAddMatch[1].trim();if(!name)return voiceSay('Task ka naam dobara boliye.');if(!confirm('New task add karna hai?\\n'+name))return voiceSay('Task cancel kar diya.');db.tasks[date]||=[];db.tasks[date].push({id:crypto.randomUUID(),name,done:false});save();$('taskDate').value=date;tasks();return voiceSay('Task add ho gaya: '+name);}
+ const employee=db.employees.find(e=>t.includes(voiceNorm(e.name)));
+ if(employee&&/(present|حاضر|حاضری|प्रेजेंट|موجود)/i.test(t)){if(!confirm(employee.name+' ki aaj attendance PRESENT mark kar doon?'))return voiceSay('Attendance change cancel kar di.');$('attDate').value=date;attendance();$('attendanceRows').onclick({target:{dataset:{present:employee.id}}});return voiceSay(employee.name+' ki attendance present mark ho gayi.');}
+ if(employee&&/(absent|غیر حاضر|غائب|एब्सेंट)/i.test(t)){if(!confirm(employee.name+' ki aaj attendance ABSENT mark kar doon?'))return voiceSay('Attendance change cancel kar di.');$('attDate').value=date;attendance();$('attendanceRows').onclick({target:{dataset:{absent:employee.id}}});return voiceSay(employee.name+' ki attendance absent mark ho gayi.');}
+ const cashType=/(expense|خرچ|खर्च|minus|منفی)/i.test(t)?'expense':/(income|آمدن|आमदनी|jama|جمع|plus)/i.test(t)?'income':null;
+ const amountMatch=t.match(/(?:aed|درہم|dirham)?\s*(\d+(?:\.\d{1,2})?)/i);
+ if(cashType&&amountMatch){const amount=Number(amountMatch[1]),account=/(personal|ذاتی|پرسنل)/i.test(t)?'personal':'company';if(!(amount>0))return voiceSay('Amount samajh nahi aayi. Dobara boliye.');const list=(db.cashCategories?.[account]?.[cashType]||[]);const category=list.find(c=>t.includes(voiceNorm(c)))||list.find(c=>cashType==='income'?/sales|other income/i.test(c):/purchase|other expense/i.test(c))||list[0];if(!category)return voiceSay('Is account mein pehle cash category add karein.');const detail=t.replace(amountMatch[0],'').replace(/company|personal|cash|income|expense|آمدن|خرچ|खर्च|आमदनी|aed|dirham|درہم/gi,'').trim();const label=cashType==='income'?'income':'expense';if(!confirm('Confirm '+account+' cash '+label+' of AED '+money(amount)+' under '+category+'?'))return voiceSay('Cash entry cancel kar di.');addCashTransaction(account,cashType,category,amount,detail,date+'T'+localDateTime().slice(11),'Voice Assistant');save();render();return voiceSay('Cash '+label+' entry AED '+money(amount)+' save ho gayi.');}
+ return voiceSay('Ye command abhi samajh nahi aayi. Task, cash balance, income expense, salary due, attendance ya new task bol kar try karein.');
+}
+$('jaatVoiceStart').onclick=async()=>{const api=window.JAATVoice;if(!api){voiceSay('Speech service app mein available nahi hai. APK update zaroori hai.');return;}try{voiceStatus.textContent='Checking microphone permission…';let permission=await api.checkPermissions();if(permission.speechRecognition!=='granted')permission=await api.requestPermissions();if(permission.speechRecognition!=='granted')return voiceSay('Microphone permission allow karein.');const available=await api.available();if(!available.available)return voiceSay('Is device par speech recognition available nahi hai.');voiceStatus.textContent='Listening… ab boliye.';const result=await api.start({language:voiceLang.value,maxResults:3,partialResults:false,popup:false});const heard=(result.matches||[])[0]||'';voiceTranscript.textContent=heard||'No speech detected.';if(heard)voiceHandleCommand(heard);else voiceSay('Awaaz samajh nahi aayi. Dobara try karein.');}catch(err){console.error('JAAT voice error',err);voiceSay('Voice service start nahi hui. Microphone permission aur internet / Google speech service check karein.');}};
+
 })();
 </script>
 </body>
