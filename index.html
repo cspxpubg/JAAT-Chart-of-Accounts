@@ -359,12 +359,12 @@ header .pill{background:#16a4b8!important;color:#fff!important;border-radius:8px
 
 <div id="jaatVoicePanel" role="dialog" aria-label="JAAT Voice Assistant">
  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3>JAAT Voice Assistant</h3><button id="jaatVoiceClose" type="button">Close</button></div>
- <label for="jaatVoiceLang" style="margin-top:8px">Voice language</label>
- <select id="jaatVoiceLang"><option value="ur-PK">Urdu</option><option value="hi-IN" selected>Hindi</option><option value="en-US">English</option></select>
+ <label for="jaatVoiceLang" style="margin-top:8px">آواز کی زبان</label>
+ <select id="jaatVoiceLang"><option value="ur-PK" selected>اردو (پاکستانی)</option><option value="hi-IN">Hindi</option><option value="en-US">English</option></select>
  <div style="display:flex;gap:8px"><button id="jaatVoiceStart" type="button">🎙 Speak</button></div>
- <div id="jaatVoiceStatus" aria-live="polite">Tap Speak, allow microphone permission, then give a command.</div>
- <div id="jaatVoiceTranscript">Your spoken command will appear here.</div>
- <div id="jaatVoiceHelp">Examples: “Aaj kitne tasks pending hain?” · “Naya task add karo: supplier ko call” · “Company cash income 500 sales” · “Ali ki attendance present” · “Ali ki salary baqi kitni hai?”</div>
+ <div id="jaatVoiceStatus" aria-live="polite">مائیکروفون کا بٹن دبائیں، اجازت دیں اور اردو میں بات کریں۔</div>
+ <div id="jaatVoiceTranscript">آپ کی بولی ہوئی بات یہاں نظر آئے گی۔</div>
+ <div id="jaatVoiceHelp">مثالیں: “آج کتنے کام باقی ہیں؟” · “نیا کام شامل کرو: سپلائر کو کال” · “کمپنی کیش آمدن پانچ سو” · “علی کی حاضری حاضر لگاؤ” · “علی کی تنخواہ کتنی باقی ہے؟”</div>
 </div>
 <button id="jaatVoiceFab" type="button" aria-expanded="false">🎙 Voice</button>
 <footer>JAAT · Offline standalone app · Data stays on this device</footer>
@@ -576,7 +576,10 @@ render();if(db.openingBalancesSet||(db.cashTransactions||[]).length>0||Number(db
 
 // JAAT Voice Assistant: native Android speech recognition + spoken replies.
 const voicePanel=$('jaatVoicePanel'),voiceFab=$('jaatVoiceFab'),voiceStatus=$('jaatVoiceStatus'),voiceTranscript=$('jaatVoiceTranscript'),voiceLang=$('jaatVoiceLang');
-const voiceSay=(message)=>{voiceStatus.textContent=message;try{if('speechSynthesis' in window){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang=voiceLang.value;u.rate=0.94;window.speechSynthesis.speak(u);}}catch(e){console.warn('Voice reply unavailable',e)}};
+let jaatUrduFemaleVoice=null;
+function chooseJaatFemaleVoice(){if(!('speechSynthesis' in window))return;const voices=window.speechSynthesis.getVoices()||[];const urdu=voices.filter(v=>/^ur(-|_)/i.test(v.lang)||/urdu/i.test(v.name));const femaleHints=/female|woman|zira|heera|sana|aisha|ayesha|female/i;jaatUrduFemaleVoice=urdu.find(v=>femaleHints.test(v.name))||urdu[0]||voices.find(v=>femaleHints.test(v.name)&&/^ur/i.test(v.lang))||null;}
+if('speechSynthesis' in window){chooseJaatFemaleVoice();window.speechSynthesis.onvoiceschanged=chooseJaatFemaleVoice;}
+const voiceSay=(message)=>{voiceStatus.textContent=message;try{if('speechSynthesis' in window){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang=voiceLang.value;u.rate=0.91;u.pitch=1.12;if(voiceLang.value==='ur-PK'&&jaatUrduFemaleVoice)u.voice=jaatUrduFemaleVoice;window.speechSynthesis.speak(u);}}catch(e){console.warn('Voice reply unavailable',e)}};
 voiceFab.onclick=()=>{voicePanel.classList.toggle('open');voiceFab.setAttribute('aria-expanded',voicePanel.classList.contains('open')?'true':'false')};
 $('jaatVoiceClose').onclick=()=>{voicePanel.classList.remove('open');voiceFab.setAttribute('aria-expanded','false')};
 const voiceNorm=t=>String(t||'').toLowerCase().replace(/[،,.!?؟:؛]/g,' ').replace(/\s+/g,' ').trim();
@@ -585,13 +588,13 @@ function voiceHandleCommand(raw){
  const t=voiceNorm(raw),date=voiceToday(),tasksToday=db.tasks[date]||[];
  if(!t)return voiceSay('I could not hear the command. Please try again.');
  const taskAsk=/(task|tasks|کام|काम|टास्क)/i.test(t)&&/(kitne|कितने|کتنے|how many|pending|baki|باقی|بچے|complete|مکمل|done|count|total)/i.test(t);
- if(taskAsk){const done=tasksToday.filter(x=>x.done).length,left=tasksToday.length-done;return voiceSay('Aaj total '+tasksToday.length+' tasks hain. '+done+' complete ho gaye hain aur '+left+' pending hain.');}
- if(/(employee|employees|ملازم|ملازمین|कर्मचारी)/i.test(t)&&/(kitne|कितने|how many|total|count)/i.test(t))return voiceSay('Total '+db.employees.filter(e=>!e.end||e.end>=date).length+' active employees hain.');
- if(/(cash|balance|رصید|بیلنس|बैलेंस|पैसे)/i.test(t)&&/(kitna|کتنا|कितना|how much|balance|total|cash)/i.test(t)&&!/(income|expense|آمدن|خرچ|खर्च|आमदनी)/i.test(t))return voiceSay('Company cash '+money(db.companyBalance)+' AED. Personal cash '+money(db.personalBalance)+' AED.');
- if(/(income|آمدن|आमदनी|expense|خرچ|खर्च)/i.test(t)&&/(today|aaj|آج|आज|income|expense|آمدن|خرچ|खर्च)/i.test(t)){const rows=(db.cashTransactions||[]).filter(x=>String(x.date||'').slice(0,10)===date),inc=rows.filter(x=>x.kind==='income').reduce((n,x)=>n+Number(x.amount||0),0),out=rows.filter(x=>x.kind==='expense').reduce((n,x)=>n+Number(x.amount||0),0);return voiceSay('Aaj ki total income '+money(inc)+' AED aur expenses '+money(out)+' AED hain.');}
+ if(taskAsk){const done=tasksToday.filter(x=>x.done).length,left=tasksToday.length-done;return voiceSay('آج کل '+tasksToday.length+' کام ہیں۔ ان میں سے '+done+' مکمل ہو چکے ہیں اور '+left+' باقی ہیں۔');}
+ if(/(employee|employees|ملازم|ملازمین|कर्मचारी)/i.test(t)&&/(kitne|कितने|how many|total|count)/i.test(t))return voiceSay('کل '+db.employees.filter(e=>!e.end||e.end>=date).length+' ملازمین کام کر رہے ہیں۔');
+ if(/(cash|balance|رصید|بیلنس|बैलेंस|पैसे)/i.test(t)&&/(kitna|کتنا|कितना|how much|balance|total|cash)/i.test(t)&&!/(income|expense|آمدن|خرچ|खर्च|आमदनी)/i.test(t))return voiceSay('کمپنی کیش میں '+money(db.companyBalance)+' درہم ہیں۔ پرسنل کیش میں '+money(db.personalBalance)+' درہم ہیں۔');
+ if(/(income|آمدن|आमदनी|expense|خرچ|खर्च)/i.test(t)&&/(today|aaj|آج|आज|income|expense|آمدن|خرچ|खर्च)/i.test(t)){const rows=(db.cashTransactions||[]).filter(x=>String(x.date||'').slice(0,10)===date),inc=rows.filter(x=>x.kind==='income').reduce((n,x)=>n+Number(x.amount||0),0),out=rows.filter(x=>x.kind==='expense').reduce((n,x)=>n+Number(x.amount||0),0);return voiceSay('آج کی کل آمدن '+money(inc)+' درہم اور کل خرچ '+money(out)+' درہم ہے۔');}
  const payEmployee=db.employees.find(x=>t.includes(voiceNorm(x.name)));
  if(payEmployee&&/(pay|payment|ادا|ادائیگی|تنخواہ دے|salary den|पैसे दो|पेमेंट)/i.test(t)){const pm=t.match(/(\\d+(?:\\.\\d{1,2})?)/),amount=pm?Number(pm[1]):0;if(!(amount>0))return voiceSay('Payment amount bhi boliye.');const due=unpaidDays(payEmployee.id),total=due.reduce((n,x)=>n+x.remaining,0);if(!due.length)return voiceSay(payEmployee.name+' ki koi unpaid attendance salary nahi hai.');if(amount>total+.001)return voiceSay('Amount pending salary se zyada hai. Total pending '+money(total)+' AED hai.');if(amount>Number(db.personalBalance||0)+.001)return voiceSay('Personal Cash mein itna balance nahi hai.');if(!confirm(payEmployee.name+' ko AED '+money(amount)+' salary payment record kar doon? Personal Cash se minus hoga.'))return voiceSay('Payment cancel kar di.');let left=amount,allocations=[];for(const day of due){if(left<=.001)break;const take=Math.min(left,day.remaining);if(take>.001){allocations.push({date:day.date,amount:take});left-=take;}}const payment={id:crypto.randomUUID(),employeeId:payEmployee.id,amount,date:localDateTime(),recordedAt:new Date().toISOString(),allocations,source:'Personal Cash · Voice'};db.payments.push(payment);addCashTransaction('personal','expense','Employee payment to staff',amount,payEmployee.name+' · '+allocations.map(a=>a.date).join(', '),payment.date,'Voice Assistant');save();render();renderPendingSalary();renderEmployeePendingSummary();return voiceSay(payEmployee.name+' ki AED '+money(amount)+' payment save ho gayi.');}
- if(/(salary|تنخواہ|تنخوا|वेतन)/i.test(t)){const e=db.employees.find(x=>t.includes(voiceNorm(x.name)));if(e)return voiceSay(e.name+' ki baqi salary '+money(outstanding(e))+' AED hai.');return voiceSay('Salary check karne ke liye employee ka naam bhi boliye.');}
+ if(/(salary|تنخواہ|تنخوا|वेतन)/i.test(t)){const e=db.employees.find(x=>t.includes(voiceNorm(x.name)));if(e)return voiceSay(e.name+' کی باقی تنخواہ '+money(outstanding(e))+' درہم ہے۔');return voiceSay('Salary check karne ke liye employee ka naam bhi boliye.');}
  const taskAddMatch=t.match(/(?:add task|new task|naya task|نیا ٹاسک|نیا کام|کام لکھو|ٹاسک شامل کرو)\s*[:：-]?\s*(.+)$/i);
  if(taskAddMatch){const name=taskAddMatch[1].trim();if(!name)return voiceSay('Task ka naam dobara boliye.');if(!confirm('New task add karna hai?\\n'+name))return voiceSay('Task cancel kar diya.');db.tasks[date]||=[];db.tasks[date].push({id:crypto.randomUUID(),name,done:false});save();$('taskDate').value=date;tasks();return voiceSay('Task add ho gaya: '+name);}
  const employee=db.employees.find(e=>t.includes(voiceNorm(e.name)));
