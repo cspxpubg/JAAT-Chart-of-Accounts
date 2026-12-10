@@ -589,15 +589,15 @@ function voiceHandleCommand(raw){
  if(!t)return voiceSay('آواز واضح نہیں آئی، دوبارہ بولیں۔');
  // Navigate every existing main section by its visible name or common Urdu/Roman Urdu aliases.
  const tabs=[
-  {id:'cash',re:/\b(cash book|cash|کیش بک|کیش|نقد)\b/},
-  {id:'attendance',re:/\b(attendance sheet|attendance|حاضری|حاضر|غیر حاضر)\b/},
-  {id:'attendanceComplete',re:/\b(attendance complete|completed attendance|حاضری مکمل|حاضری رپورٹ)\b/},
-  {id:'employees',re:/\b(employees|employee list|ملازمین|ملازموں کی فہرست)\b/},
-  {id:'payroll',re:/\b(monthly sheet|payroll|monthly salary|ماہانہ شیٹ|ماہانہ تنخواہ)\b/},
-  {id:'payments',re:/\b(payments|payment history|ادائیگیاں|ادائیگیوں کی ہسٹری)\b/},
-  {id:'tasks',re:/\b(daily tasks|tasks|کام|ٹاسک|روزانہ کے کام)\b/},
-  {id:'employeeSalary',re:/\b(employee setup|salary setup|ملازم سیٹ اپ|تنخواہ سیٹ اپ)\b/},
-  {id:'realCash',re:/\b(chart of accounts|real cash|bank accounts|چارٹ آف اکاؤنٹس|بینک اکاؤنٹس)\b/}
+  {id:'cash',re:/(cash book|cash|کیش بک|کیش|نقد)/},
+  {id:'attendance',re:/(attendance sheet|attendance|حاضری|حاضر|غیر حاضر)/},
+  {id:'attendanceComplete',re:/(attendance complete|completed attendance|حاضری مکمل|حاضری رپورٹ)/},
+  {id:'employees',re:/(employees|employee list|ملازمین|ملازموں کی فہرست)/},
+  {id:'payroll',re:/(monthly sheet|payroll|monthly salary|ماہانہ شیٹ|ماہانہ تنخواہ)/},
+  {id:'payments',re:/(payments|payment history|ادائیگیاں|ادائیگیوں کی ہسٹری)/},
+  {id:'tasks',re:/(daily tasks|tasks|کام|ٹاسک|روزانہ کے کام)/},
+  {id:'employeeSalary',re:/(employee setup|salary setup|ملازم سیٹ اپ|تنخواہ سیٹ اپ)/},
+  {id:'realCash',re:/(chart of accounts|real cash|bank accounts|چارٹ آف اکاؤنٹس|بینک اکاؤنٹس)/}
  ];
  const nav=tabs.find(x=>x.re.test(t)&&/(open|show|go|kholo|کھولو|دکھاؤ|جاؤ|لے چلو|پر جاؤ)/i.test(t));
  if(nav){switchTab(nav.id);return voiceSay('جی، '+({cash:'Cash Book',attendance:'Attendance Sheet',attendanceComplete:'Attendance Complete',employees:'Employees',payroll:'Monthly Sheet',payments:'Payments',tasks:'Daily Tasks',employeeSalary:'Employee Setup',realCash:'Chart of Accounts'}[nav.id])+' کھول دیا ہے۔ اگر سیکشن لاک ہے تو PIN سے کھولیں۔');}
