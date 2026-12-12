@@ -245,6 +245,9 @@ header .pill{background:#16a4b8!important;color:#fff!important;border-radius:8px
 #jaatVoiceFab{position:fixed;right:16px;bottom:18px;z-index:1000;border:0;border-radius:50px;padding:14px 18px;background:#08665b;color:#fff;font-weight:800;box-shadow:0 6px 22px #0003;display:flex;align-items:center;gap:9px}
 #jaatVoicePanel{position:fixed;right:12px;bottom:82px;z-index:1001;width:min(360px,calc(100vw - 24px));background:#fff;border:1px solid #dce5df;border-radius:18px;box-shadow:0 14px 40px #0003;padding:15px;display:none;color:#26332b}
 #jaatVoicePanel.open{display:block}#jaatVoicePanel h3{margin:0;font-size:17px;color:#08665b}#jaatVoicePanel button{border:0;border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer}#jaatVoiceStart{background:#08665b;color:white;flex:1}#jaatVoiceClose{background:#eef1ef;color:#33423a}#jaatVoiceLang{width:100%;padding:10px;border:1px solid #d2d4d2;border-radius:9px;margin:8px 0}#jaatVoiceStatus{font-size:13px;color:#637168;margin:8px 0}#jaatVoiceTranscript{min-height:42px;padding:10px;background:#f3f7f4;border-radius:10px;font-size:13px;overflow-wrap:anywhere}#jaatVoiceHelp{font-size:12px;color:#68756d;line-height:1.5;margin-top:10px}
+
+/* Hide voice-command example hints to give the app more usable screen space. */
+#jaatVoiceHelp{display:none!important}
 </style>
 </head>
 <body>
