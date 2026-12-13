@@ -248,6 +248,113 @@ header .pill{background:#16a4b8!important;color:#fff!important;border-radius:8px
 
 /* Hide voice-command example hints to give the app more usable screen space. */
 #jaatVoiceHelp{display:none!important}
+
+/* JAAT Professional UI Refresh — visual-only layer */
+:root{
+ --jaat-ink:#172b27;--jaat-muted:#71817c;--jaat-teal:#087568;--jaat-teal-dark:#075b53;
+ --jaat-mint:#e9f5f1;--jaat-line:#e2ebe7;--jaat-surface:#ffffff;
+ --jaat-shadow:0 10px 28px rgba(17,55,47,.075);--jaat-radius:18px;
+}
+html{scroll-behavior:smooth}
+body{background:linear-gradient(180deg,#eaf2ef 0,#f5f7f6 300px)!important;color:var(--jaat-ink)!important}
+header{
+ background:linear-gradient(125deg,#064f49 0%,#087568 55%,#159181 100%)!important;
+ color:#fff!important;border:0!important;border-radius:0 0 24px 24px!important;
+ box-shadow:0 10px 26px rgba(4,76,67,.18)!important;
+}
+header h1{color:#fff!important;font-weight:800!important;letter-spacing:-.35px}
+header p{color:#d4eee8!important}
+header .pill{background:rgba(255,255,255,.16)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:999px!important}
+.wrap{background:transparent!important;max-width:1240px!important;padding-top:18px!important}
+.app-menu{
+ background:rgba(255,255,255,.92)!important;border:1px solid #e0eae5!important;
+ border-radius:17px!important;box-shadow:0 7px 22px rgba(17,55,47,.07)!important;
+ backdrop-filter:blur(12px)
+}
+.app-menu button{
+ color:#40534e!important;border:1px solid transparent!important;
+ border-radius:12px!important;font-weight:700!important;transition:all .18s ease
+}
+.app-menu button.active{
+ background:linear-gradient(135deg,#087568,#0c8a7a)!important;color:#fff!important;
+ box-shadow:0 5px 14px rgba(8,117,104,.22)!important
+}
+.panel,.card{
+ background:var(--jaat-surface)!important;border:1px solid var(--jaat-line)!important;
+ border-radius:var(--jaat-radius)!important;box-shadow:var(--jaat-shadow)!important;
+}
+.panel{padding:20px!important;margin-bottom:16px!important}
+.panel h2{color:#1e3933!important;font-weight:800!important;letter-spacing:-.2px}
+.panel h3{color:#285149!important;font-weight:750!important}
+main section{animation:jaatFadeIn .2s ease}
+@keyframes jaatFadeIn{from{opacity:.75;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.btn,button{
+ transition:transform .16s ease,box-shadow .16s ease,background .16s ease;
+ font-weight:700!important
+}
+.btn.primary,.app-menu button.active{
+ background:linear-gradient(135deg,#087568,#0b8979)!important;color:#fff!important
+}
+.btn.primary{box-shadow:0 4px 11px rgba(8,117,104,.15)}
+.btn.light{background:#eef4f1!important;color:#31564e!important;border:1px solid #e1ebe6!important}
+.btn.danger{background:#fff0ef!important;color:#b23d39!important}
+.btn:active{transform:translateY(1px) scale(.985)}
+input,select,textarea{
+ border:1px solid #d6e2dc!important;border-radius:12px!important;
+ background:#fff!important;color:#1c332e!important;min-height:44px;
+ transition:border-color .15s ease,box-shadow .15s ease
+}
+input:focus,select:focus,textarea:focus{
+ outline:none!important;border-color:#159181!important;
+ box-shadow:0 0 0 3px rgba(21,145,129,.12)!important
+}
+label{color:#526a63!important;font-size:13px!important;font-weight:750!important}
+table{border-collapse:separate!important;border-spacing:0!important}
+th{background:#f0f6f3!important;color:#49645c!important;font-weight:800!important}
+th:first-child{border-radius:9px 0 0 9px}
+th:last-child{border-radius:0 9px 9px 0}
+td{color:#2d403b}
+tbody tr:hover td{background:#f8fbf9}
+tr:last-child td{border-bottom:0}
+.pill{border-radius:999px!important;padding:5px 10px!important}
+.pill.green{background:#e5f5ed!important;color:#16734e!important}
+.pill.amber{background:#fff4df!important;color:#9a650f!important}
+.cash-summary{
+ background:linear-gradient(135deg,#eaf7ef,#e5f4f1)!important;
+ border:1px solid #c8e5d7!important;border-radius:20px!important;
+ box-shadow:0 7px 20px rgba(29,103,71,.06)!important
+}
+.cash-summary strong{color:#087568!important;font-weight:800!important}
+.category-manager{background:#f8fbf9!important}
+.category-chip{background:#eaf5f0!important;border-color:#cfe5da!important;color:#28594b!important}
+.attendance-datebar,.attendance-card{
+ border:1px solid var(--jaat-line)!important;border-radius:16px!important;
+ box-shadow:0 5px 16px rgba(17,55,47,.055)!important
+}
+.attendance-card{padding:13px 14px!important}
+.attendance-person .avatar,.avatar{border:2px solid #e3f0ea!important}
+.taskrow{border-color:#e8efeb!important}
+.progress{background:#e8f0ec!important}
+.progress span{background:linear-gradient(90deg,#087568,#31aa8c)!important}
+#jaatVoiceFab{background:linear-gradient(135deg,#087568,#0b8979)!important;box-shadow:0 8px 24px rgba(8,117,104,.28)!important}
+#jaatVoicePanel{border:1px solid #dceae4!important;border-radius:20px!important;box-shadow:0 18px 45px rgba(11,53,44,.2)!important}
+#jaatVoiceTranscript{background:#eef6f2!important;border:1px solid #dfebe5}
+@media(max-width:760px){
+ header{border-radius:0 0 20px 20px!important}
+ .wrap{padding:12px 12px 24px!important}
+ .panel{padding:15px!important;border-radius:16px!important}
+ .app-menu{margin-bottom:14px!important}
+ .app-menu button{font-size:13px!important}
+ .cash-summary{border-radius:17px!important}
+}
+@media(max-width:440px){
+ header h1{font-size:19px!important}
+ header p{font-size:12px!important}
+ .panel{padding:13px!important}
+ .btn{font-size:13px!important}
+ .app-menu button{padding:9px 12px!important}
+}
+
 </style>
 </head>
 <body>
